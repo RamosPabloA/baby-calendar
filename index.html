@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baby Calendar</title>
+<meta name="theme-color" content="#e8798c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#fdf7f5; --card:#ffffff; --ink:#3a2e33; --muted:#8c7d83; --line:#f0e3e1;
+  --pink:#e8798c; --pink-soft:#fde6ea; --blue:#6aa6d8; --blue-soft:#e4f0fa;
+  --green:#5fae8a; --green-soft:#e2f3ea; --amber:#e3a13b; --amber-soft:#fcf0dc;
+  --red:#d9534f; --red-soft:#fbe3e2; --violet:#8f7ad1; --violet-soft:#ece8f9;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--ink);width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pink)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;padding-top:max(14px,env(safe-area-inset-top))}
+header h1{margin:0;font-size:20px}
+header .sub{color:var(--muted);font-size:14px}
+main{padding:0 14px 110px;max-width:640px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:8px 2px 10px;font-size:11px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .i{font-size:21px;filter:grayscale(.6);opacity:.75}
+nav button.on{color:var(--pink);font-weight:600}
+nav button.on .i{filter:none;opacity:1}
+.card{background:var(--card);border-radius:var(--radius);padding:14px;margin:12px 0;box-shadow:0 1px 3px rgba(80,40,50,.06)}
+.card h2{margin:0 0 8px;font-size:16px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.datebar{display:flex;align-items:center;gap:8px;margin-top:6px}
+.datebar .d{flex:1;text-align:center;font-weight:600}
+.iconbtn{width:40px;height:40px;border-radius:12px;background:#fff;box-shadow:0 1px 3px rgba(80,40,50,.08);font-size:18px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chip{border-radius:12px;padding:8px;text-align:center}
+.chip b{display:block;font-size:18px}
+.chip span{font-size:12px;color:var(--muted)}
+.c-pink{background:var(--pink-soft)} .c-blue{background:var(--blue-soft)} .c-green{background:var(--green-soft)}
+.c-amber{background:var(--amber-soft)} .c-red{background:var(--red-soft)} .c-violet{background:var(--violet-soft)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.quick button{background:#fff;border-radius:14px;padding:10px 2px;box-shadow:0 1px 3px rgba(80,40,50,.08);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.quick button .i{font-size:24px}
+.ev{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.ev:last-child{border-bottom:0}
+.ev .t{font-variant-numeric:tabular-nums;color:var(--muted);width:46px;font-size:14px}
+.ev .i{font-size:20px;width:26px;text-align:center}
+.ev .x{flex:1}
+.ev .n{font-size:13px;color:var(--muted)}
+.btn{display:inline-block;padding:11px 16px;border-radius:12px;background:var(--pink);color:#fff;font-weight:600}
+.btn.sec{background:var(--pink-soft);color:var(--pink)}
+.btn.ghost{background:#f3eeee;color:var(--ink)}
+.btn.danger{background:var(--red-soft);color:var(--red)}
+.btn.full{width:100%;text-align:center}
+.alert{border-radius:14px;padding:12px 14px;margin:12px 0;font-size:14px}
+.alert.warn{background:var(--amber-soft);border:1px solid #f1d29d}
+.alert.bad{background:var(--red-soft);border:1px solid #f0bcba}
+.alert.info{background:var(--blue-soft);border:1px solid #c8def2}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--pink);border-radius:6px}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
+.cal button{background:#fff;border-radius:10px;min-height:64px;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;box-shadow:0 1px 2px rgba(80,40,50,.06)}
+.cal button.out{visibility:hidden}
+.cal button.today{outline:2px solid var(--pink)}
+.cal button .num{font-weight:600;font-size:13px}
+.cal button .ic{font-size:10px;line-height:1.1;letter-spacing:-1px}
+.cal button.future{opacity:.45}
+/* modal */
+.sheet-bg{position:fixed;inset:0;background:rgba(40,20,30,.35);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:640px;border-radius:22px 22px 0 0;padding:18px 16px;padding-bottom:max(18px,env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet h3{margin:0 0 12px;font-size:18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;padding:10px 6px;border-radius:12px;background:#f3eeee;font-size:14px;min-width:80px}
+.seg button.on{background:var(--pink);color:#fff;font-weight:600}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.presets button{padding:6px 10px;border-radius:10px;background:var(--pink-soft);color:var(--pink);font-size:13px}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;z-index:30;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+.num-r{text-align:right}
+svg text{font-family:inherit}
+.report h2{margin-top:0}
+@media print{
+  header,nav,.noprint{display:none!important}
+  body{background:#fff}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none;padding:0;margin:0 0 12px}
+  table{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header id="hdr"></header>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="modal"></div>
+
+<script>
+/* ===================== Datos ===================== */
+const KEY = 'babycal.v1';
+const DEF_SETTINGS = { feedAlert: true, feedMaxH: 4, alertFrom: '07:00', alertTo: '22:00', ccPresets: [90,120,150,180] };
+let S, C;   // S = todo; C = bebé seleccionado { id, name, birth, days, meds, feedMaxH }
+function newBaby(name, birth){ return { id: uid(), name, birth, days: {}, meds: [], feedMaxH: null }; }
+function migrate(raw){
+  if(!raw || typeof raw!=='object') return null;
+  if(Array.isArray(raw.babies)) return raw;
+  if(raw.days && typeof raw.days==='object'){   // formato viejo, de un solo bebé
+    const b = { id: uid(), name: (raw.baby&&raw.baby.name)||'Bebé', birth: (raw.baby&&raw.baby.birth)||todayStr(), days: raw.days, meds: raw.meds||[], feedMaxH: null };
+    return { babies: [b], current: b.id, settings: raw.settings||{} };
+  }
+  return null;
+}
+function normalize(){
+  S.settings = Object.assign({}, DEF_SETTINGS, S.settings||{});
+  S.babies.forEach(b => { b.days = b.days||{}; b.meds = b.meds||[]; });
+  C = S.babies.find(b => b.id===S.current) || S.babies[0]; S.current = C.id;
+}
+function load(){
+  let raw=null; try { raw = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+  S = migrate(raw);
+  if(!S || !S.babies.length){ const b=newBaby('Bebé',todayStr()); S = { babies:[b], current:b.id, settings:{} }; }
+  normalize();
+}
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('No se pudo guardar: ' + e.message); }
+}
+function withBaby(b, fn){ const prev=C; C=b; try { return fn(); } finally { C=prev; } }
+function feedMaxH(){ return Number(C.feedMaxH) || S.settings.feedMaxH; }
+
+/* ===================== Utilidades ===================== */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad = n => String(n).padStart(2,'0');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function ds(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function todayStr(){ return ds(new Date()); }
+function nowTime(){ const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); }
+function parseD(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function parseDT(dateS, timeS){ const d=parseD(dateS); const [h,mi]=(timeS||'00:00').split(':').map(Number); d.setHours(h,mi,0,0); return d; }
+function addDays(s,n){ const d=parseD(s); d.setDate(d.getDate()+n); return ds(d); }
+function diffDays(a,b){ return Math.round((parseD(b)-parseD(a))/86400000); }
+const DOW = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MON = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function longDate(s){ const d=parseD(s); return DOW[d.getDay()]+' '+d.getDate()+' de '+MON[d.getMonth()]; }
+function shortDate(s){ const d=parseD(s); return pad(d.getDate())+'/'+pad(d.getMonth()+1); }
+function fmtDur(min){ min=Math.round(min); const h=Math.floor(min/60), m=min%60; return h? (h+' h'+(m?' '+m+' min':'')) : (m+' min'); }
+function fmtDurS(min){ min=Math.round(min); const h=Math.floor(min/60), m=min%60; return h? h+'h'+(m?' '+m+'m':'') : m+'m'; }
+function fmtNum(n,dec=0){ return Number(n).toLocaleString('es-AR',{minimumFractionDigits:dec,maximumFractionDigits:dec}); }
+function toast(msg){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+
+function day(s, create){
+  if(!C.days[s]){ if(!create) return null; C.days[s] = { events:[], weight:null, notes:'' }; }
+  return C.days[s];
+}
+function cleanDay(s){ const d=C.days[s]; if(d && !d.events.length && d.weight==null && !d.notes) delete C.days[s]; }
+
+load();
+if(navigator.storage && navigator.storage.persist){ navigator.storage.persist().catch(()=>{}); }
+
+/* Edad */
+function age(dateS){
+  const b=parseD(C.birth), d=parseD(dateS);
+  if(d<b) return null;
+  let m=(d.getFullYear()-b.getFullYear())*12 + (d.getMonth()-b.getMonth());
+  let dd=d.getDate()-b.getDate();
+  if(dd<0){ m--; dd += new Date(d.getFullYear(), d.getMonth(), 0).getDate(); }
+  return { m, d: dd, total: diffDays(C.birth, dateS) };
+}
+function ageText(dateS){
+  const a=age(dateS); if(!a) return '';
+  if(a.m<=0) return a.total+' días';
+  return a.m+(a.m===1?' mes':' meses')+(a.d? ' y '+a.d+(a.d===1?' día':' días'):'');
+}
+function latestWeight(dateS){
+  const keys=Object.keys(C.days).filter(k=>k<=dateS && C.days[k].weight!=null).sort();
+  if(!keys.length) return null;
+  const k=keys[keys.length-1]; return { date:k, kg:C.days[k].weight };
+}
+
+/* Sugerencia de leche de fórmula (orientativa)
+   Referencia AAP (HealthyChildren.org): ~75 ml por libra/día ≈ 165 ml/kg/día, sin pasar ~960 ml/día.
+   Hasta 6 meses: 150–165 ml/kg/día. Desde 6 meses, con comida: 100–120 ml/kg/día. */
+function suggestion(dateS){
+  const w=latestWeight(dateS), a=age(dateS);
+  if(!w || !a) return null;
+  let lo,hi,feeds;
+  if(a.total<183){ lo=150; hi=165; } else { lo=100; hi=120; }
+  if(a.total<30) feeds=8; else if(a.total<60) feeds=7; else if(a.total<120) feeds=6; else if(a.total<183) feeds=5; else feeds=4;
+  let dLo=Math.min(960, Math.round(w.kg*lo/10)*10), dHi=Math.min(960, Math.round(w.kg*hi/10)*10);
+  const per=Math.round(((dLo+dHi)/2)/feeds/5)*5;
+  return { lo:dLo, hi:dHi, feeds, per, w, solids:a.total>=183 };
+}
+
+/* ===================== Tipos de registro ===================== */
+const T = {
+  feed:  { label:'Toma',     icon:'🍼', cls:'c-pink' },
+  diaper:{ label:'Pañal',    icon:'🧷', cls:'c-blue' },
+  sleep: { label:'Sueño',    icon:'😴', cls:'c-violet' },
+  dose:  { label:'Remedio',  icon:'💊', cls:'c-green' },
+  fever: { label:'Fiebre',   icon:'🌡️', cls:'c-red' },
+  vomit: { label:'Vómito',   icon:'🤮', cls:'c-amber' },
+  food:  { label:'Comida',   icon:'🥣', cls:'c-amber' },
+};
+const FIELDS = {
+  feed:  [['time','Hora','time'],['cc','Cantidad (cc)','cc'],['note','Nota','text']],
+  diaper:[['time','Hora','time'],['kind','Tipo','seg',['Pis','Caca','Pis y caca']],['note','Nota (color, consistencia…)','text']],
+  sleep: [['start','Se durmió','time'],['end','Se despertó (vacío si sigue durmiendo)','time'],['note','Nota','text']],
+  dose:  [['medId','Medicamento','med'],['time','Hora','time'],['amount','Dosis dada','text'],['note','Nota','text']],
+  fever: [['time','Hora','time'],['temp','Temperatura (°C)','temp'],['note','Nota','text']],
+  vomit: [['time','Hora','time'],['note','Cantidad / descripción','text']],
+  food:  [['time','Hora','time'],['what','Qué comió','text'],['amount','Cuánto','text']],
+};
+function evTime(e){ return e.type==='sleep' ? (e.start||'') : (e.time||''); }
+function sleepMin(e){
+  if(!e.start || !e.end) return 0;
+  const [h1,m1]=e.start.split(':').map(Number), [h2,m2]=e.end.split(':').map(Number);
+  let m=(h2*60+m2)-(h1*60+m1); if(m<0) m+=1440; return m;
+}
+function medName(id){ const m=C.meds.find(x=>x.id===id); return m? m.name : '(remedio borrado)'; }
+function evText(e){
+  switch(e.type){
+    case 'feed': return { main:(e.cc? fmtNum(e.cc)+' cc' : 'Toma'), sub:e.note };
+    case 'diaper': return { main: e.kind==='Caca'?'💩 Caca': e.kind==='Pis y caca'?'💧💩 Pis y caca':'💧 Pis', sub:e.note };
+    case 'sleep': return { main: e.end? ('Durmió '+fmtDur(sleepMin(e))) : 'Durmiendo…', sub:(e.start||'')+(e.end?' – '+e.end:'')+(e.note?' · '+e.note:'') };
+    case 'dose': return { main: medName(e.medId)+(e.amount?' · '+e.amount:''), sub:e.note };
+    case 'fever': return { main: e.temp? fmtNum(e.temp,1)+' °C':'Fiebre', sub:e.note };
+    case 'vomit': return { main:'Vómito', sub:e.note };
+    case 'food': return { main: e.what||'Comida', sub:e.amount };
+  }
+  return { main:'', sub:'' };
+}
+function daySum(s){
+  const d=C.days[s]; const r={feeds:0,cc:0,pis:0,caca:0,vomit:0,maxTemp:null,sleep:0,doses:0,food:0,weight:d?d.weight:null};
+  if(!d) return r;
+  for(const e of d.events){
+    if(e.type==='feed'){ r.feeds++; r.cc+=Number(e.cc)||0; }
+    else if(e.type==='diaper'){ if(e.kind!=='Caca') r.pis++; if(e.kind!=='Pis') r.caca++; }
+    else if(e.type==='vomit') r.vomit++;
+    else if(e.type==='fever'){ const t=Number(e.temp); if(t && (r.maxTemp==null||t>r.maxTemp)) r.maxTemp=t; }
+    else if(e.type==='sleep') r.sleep+=sleepMin(e);
+    else if(e.type==='dose') r.doses++;
+    else if(e.type==='food') r.food++;
+  }
+  return r;
+}
+
+/* ===================== Estado de UI ===================== */
+const UI = { view:'day', date: todayStr(), month: todayStr().slice(0,7), rFrom: addDays(todayStr(),-6), rTo: todayStr(), rDetail:false };
+function go(view){ UI.view=view; render(); window.scrollTo(0,0); }
+
+/* ===================== Render ===================== */
+function render(){
+  renderNav(); renderHeader();
+  const v = { day:vDay, cal:vCal, meds:vMeds, weight:vWeight, more:vMore, report:vReport }[UI.view];
+  $('#app').innerHTML = v();
+  if(UI.view==='weight') drawChart();
+}
+function renderNav(){
+  const items=[['day','📋','Día'],['cal','📅','Calendario'],['meds','💊','Remedios'],['weight','⚖️','Peso'],['more','⚙️','Más']];
+  $('#nav').innerHTML = items.map(([k,i,l])=>`<button class="${UI.view===k||(k==='more'&&UI.view==='report')?'on':''}" onclick="go('${k}')"><span class="i">${i}</span>${l}</button>`).join('');
+}
+function renderHeader(){
+  const multi=S.babies.length>1;
+  $('#hdr').innerHTML = `<button class="row between" style="width:100%;text-align:left" onclick="openBabies()" aria-label="Cambiar de bebé">
+    <div><h1>${esc(C.name||'Bebé')} <span style="font-size:15px;color:var(--pink)">▾</span></h1><div class="sub">${ageText(todayStr())}${multi?' · '+S.babies.length+' bebés':''}</div></div>
+    <div style="font-size:28px">👶</div></button>`;
+}
+function openBabies(){
+  openModal(`<h3>👶 Bebés</h3>
+    ${S.babies.map(b=>`<button class="ev" onclick="switchBaby('${b.id}')"><span class="i">${b.id===C.id?'✅':'👶'}</span><span class="x"><b>${esc(b.name)}</b><div class="n">${withBaby(b,()=>ageText(todayStr()))||'Nace el '+shortDate(b.birth)}</div></span></button>`).join('')}
+    <div class="card" style="background:var(--pink-soft);margin-top:14px"><h2>+ Agregar bebé</h2>
+      <div class="field"><label>Nombre</label><input id="nbN" placeholder="Nombre"></div>
+      <div class="field"><label>Fecha de nacimiento</label><input id="nbB" type="date" max="${todayStr()}"></div>
+      <button class="btn full" onclick="addBaby()">Agregar</button></div>
+    <button class="btn ghost full" onclick="closeModal()">Cerrar</button>`);
+}
+function switchBaby(id){ S.current=id; C=S.babies.find(b=>b.id===id); save(); closeModal(); render(); toast('Ahora: '+C.name); }
+function addBaby(){
+  const n=$('#nbN').value.trim(), bd=$('#nbB').value;
+  if(!n||!bd){ toast('Completá nombre y fecha de nacimiento'); return; }
+  const b=newBaby(n,bd); S.babies.push(b); S.current=b.id; C=b; save(); closeModal(); render(); toast(n+' agregado/a');
+}
+function delBaby(){
+  if(S.babies.length<2) return;
+  if(!confirm('¿Borrar a '+C.name+' y TODOS sus registros? No se puede deshacer. Si no estás seguro, bajá antes una copia de seguridad.')) return;
+  S.babies=S.babies.filter(b=>b.id!==C.id); S.current=S.babies[0].id; normalize(); save(); go('day'); toast('Bebé borrado');
+}
+
+/* ----- Día ----- */
+function vDay(){
+  const s=UI.date, d=C.days[s], sum=daySum(s), isToday=s===todayStr();
+  const a=age(s); const canFood = a && a.total>=183;
+  const evs = d? [...d.events].sort((x,y)=>evTime(x).localeCompare(evTime(y))) : [];
+  const sg = suggestion(s);
+  let h = `<div class="datebar">
+      <button class="iconbtn" onclick="UI.date=addDays(UI.date,-1);render()">‹</button>
+      <div class="d">${isToday?'Hoy, ':''}${longDate(s)}<div class="small muted" style="font-weight:400">${ageText(s)}</div></div>
+      <button class="iconbtn" onclick="UI.date=addDays(UI.date,1);render()">›</button>
+    </div>
+    ${!isToday?`<div style="text-align:center;margin-top:6px"><button class="small" style="color:var(--pink)" onclick="UI.date=todayStr();render()">Volver a hoy</button></div>`:''}
+    ${alertsHtml(s)}`;
+  // resumen
+  h += `<div class="card"><div class="chips">
+      <div class="chip c-pink"><b>${sum.feeds}</b><span>tomas</span></div>
+      <div class="chip c-pink"><b>${fmtNum(sum.cc)}</b><span>cc en total</span></div>
+      <div class="chip c-blue"><b>${sum.pis} · ${sum.caca}</b><span>pis · caca</span></div>
+      <div class="chip c-violet"><b>${sum.sleep?fmtDurS(sum.sleep):'–'}</b><span>sueño</span></div>
+      <div class="chip c-red"><b>${sum.maxTemp!=null?fmtNum(sum.maxTemp,1)+'°':'–'}</b><span>temp. máx.</span></div>
+      <div class="chip c-amber"><b>${sum.vomit}</b><span>vómitos</span></div>
+    </div>
+    ${d&&d.weight!=null?`<div class="small" style="margin-top:10px">⚖️ Peso de este día: <b>${fmtNum(d.weight,3)} kg</b></div>`:''}
+  </div>`;
+  // sugerencia
+  if(sg){
+    const pct = Math.min(100, Math.round(sum.cc/sg.hi*100));
+    h += `<div class="card"><h2>🍼 Leche sugerida para este día</h2>
+      <div><b>${fmtNum(sg.lo)}–${fmtNum(sg.hi)} cc</b> en el día · unas <b>${sg.feeds} tomas de ~${sg.per} cc</b></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="small muted" style="margin-top:4px">Lleva ${fmtNum(sum.cc)} cc. Calculado con ${fmtNum(sg.w.kg,3)} kg (pesada del ${shortDate(sg.w.date)}).${sg.solids?' Desde los 6 meses baja porque se suma la comida.':''}</div>
+      <div class="small muted" style="margin-top:6px">Es orientativo: cada bebé regula lo que toma. Lo que diga la pediatra manda.</div></div>`;
+  } else {
+    h += `<div class="alert info">Para ver cuánta leche le correspondería, registrá un peso en <b>⚖️ Peso</b>.</div>`;
+  }
+  // botones rápidos
+  const qs=['feed','diaper','sleep','dose','fever','vomit'].concat(canFood?['food']:[]);
+  h += `<div class="card"><h2>Registrar</h2><div class="quick">
+    ${qs.map(k=>`<button onclick="openEv('${k}')"><span class="i">${T[k].icon}</span>${T[k].label}</button>`).join('')}
+    <button onclick="openWeight('${s}')"><span class="i">⚖️</span>Peso</button>
+  </div>${!canFood?`<div class="small muted" style="margin-top:8px">🥣 Comidas se habilita a partir de los 6 meses.</div>`:''}</div>`;
+  // lista
+  h += `<div class="card"><h2>Registro del día</h2>${evs.length? evs.map(e=>{const t=evText(e);return `<button class="ev" onclick="openEv('${e.type}','${e.id}')"><span class="t">${esc(evTime(e))}</span><span class="i">${T[e.type].icon}</span><span class="x">${esc(t.main)}${t.sub?`<div class="n">${esc(t.sub)}</div>`:''}</span></button>`}).join('') : '<div class="muted small">Todavía no hay nada registrado.</div>'}</div>`;
+  // notas
+  h += `<div class="card"><h2>📝 Notas del día</h2><textarea rows="3" placeholder="Algo para recordar o contarle a la pediatra" onchange="setNotes(this.value)">${esc(d?d.notes:'')}</textarea></div>`;
+  return h;
+}
+function setNotes(v){ const d=day(UI.date,true); d.notes=v; cleanDay(UI.date); save(); toast('Nota guardada'); }
+
+/* ----- Alertas ----- */
+function lastFeed(){
+  const keys=Object.keys(C.days).sort().reverse();
+  for(const k of keys){
+    const f=C.days[k].events.filter(e=>e.type==='feed'&&e.time).sort((a,b)=>b.time.localeCompare(a.time));
+    if(f.length) return parseDT(k,f[0].time);
+  }
+  return null;
+}
+function inAlertWindow(d){
+  const t=pad(d.getHours())+':'+pad(d.getMinutes()), f=S.settings.alertFrom, to=S.settings.alertTo;
+  return f<=to ? (t>=f && t<to) : (t>=f || t<to);
+}
+function feedAlert(){
+  if(!S.settings.feedAlert) return null;
+  const lf=lastFeed(); if(!lf) return null;
+  const now=new Date(), mins=(now-lf)/60000;
+  if(mins >= feedMaxH()*60 && inAlertWindow(now) && mins < 24*60) return { mins, at:lf };
+  return null;
+}
+function medStatus(m){
+  const start=new Date(m.start), every=Number(m.everyH)*3600000;
+  const end = m.days? new Date(start.getTime()+Number(m.days)*86400000) : null;
+  let last=null;
+  for(const k in C.days) for(const e of C.days[k].events) if(e.type==='dose'&&e.medId===m.id&&e.time){ const t=parseDT(k,e.time); if(!last||t>last) last=t; }
+  const next = last? new Date(last.getTime()+every) : start;
+  const done = m.finished || (end && next>=end);
+  return { last, next, end, done, count: countDoses(m.id) };
+}
+function countDoses(id){ let n=0; for(const k in C.days) for(const e of C.days[k].events) if(e.type==='dose'&&e.medId===id) n++; return n; }
+function alertsHtml(s){
+  if(s!==todayStr()) return '';
+  const multi=S.babies.length>1; let h='';
+  for(const b of S.babies) h+=withBaby(b, ()=>{
+    let x=''; const who = multi? `<b>${esc(b.name)}</b>: ` : '';
+    const fa=feedAlert();
+    if(fa) x+=`<div class="alert warn">🍼 ${who}${multi?'pasaron':'Pasaron'} <b>${fmtDur(fa.mins)}</b> desde la última toma (${pad(fa.at.getHours())}:${pad(fa.at.getMinutes())}).</div>`;
+    for(const m of C.meds){
+      const st=medStatus(m); if(st.done) continue;
+      const diff=(st.next-new Date())/60000;
+      if(diff<=0) x+=`<div class="alert bad row between"><span>💊 ${who}${multi?'toca':'Toca'} <b>${esc(m.name)}</b>${m.dose?' ('+esc(m.dose)+')':''}</span><button class="btn" onclick="doseNow('${m.id}','${b.id}')">Dada</button></div>`;
+      else if(diff<=30) x+=`<div class="alert info">💊 ${who}${esc(m.name)} en ${fmtDur(diff)} (${pad(st.next.getHours())}:${pad(st.next.getMinutes())})</div>`;
+    }
+    return x;
+  });
+  return h;
+}
+
+/* ----- Formulario de registro ----- */
+let FORM=null;
+function openEv(type, id){
+  if(type==='dose' && !C.meds.length){ toast('Primero cargá el remedio en 💊 Remedios'); go('meds'); return; }
+  const d=day(UI.date,false);
+  const ex = id && d ? d.events.find(e=>e.id===id) : null;
+  const v = ex ? {...ex} : { type, time: nowTime(), start: nowTime(), kind:'Pis' };
+  if(!ex && type==='dose'){ const act=C.meds.filter(m=>!medStatus(m).done); const m=act[0]||C.meds[0]; v.medId=m.id; v.amount=m.dose||''; }
+  if(!ex && type==='sleep'){ v.end=''; }
+  FORM={ type, id: ex?ex.id:null, v };
+  const f=FIELDS[type];
+  let h=`<h3>${T[type].icon} ${ex?'Editar':'Nueva'} ${T[type].label.toLowerCase()}</h3>`;
+  for(const [k,l,kind,opts] of f){
+    h+=`<div class="field"><label>${l}</label>`;
+    const val=esc(v[k]??'');
+    if(kind==='time') h+=`<input type="time" value="${val}" oninput="FORM.v.${k}=this.value">`;
+    else if(kind==='text') h+=`<input type="text" value="${val}" oninput="FORM.v.${k}=this.value">`;
+    else if(kind==='cc') h+=`<input type="number" inputmode="numeric" min="0" step="5" id="ccIn" value="${val}" oninput="FORM.v.cc=this.value"><div class="presets">${S.settings.ccPresets.map(p=>`<button type="button" onclick="FORM.v.cc=${p};$('#ccIn').value=${p}">${p} cc</button>`).join('')}</div>`;
+    else if(kind==='temp') h+=`<input type="number" inputmode="decimal" min="34" max="43" step="0.1" value="${val}" oninput="FORM.v.temp=this.value.replace(',','.')">`;
+    else if(kind==='seg') h+=`<div class="seg">${opts.map(o=>`<button type="button" class="${v[k]===o?'on':''}" onclick="FORM.v.${k}='${o}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${o}</button>`).join('')}</div>`;
+    else if(kind==='med') h+=`<select onchange="FORM.v.medId=this.value;const m=C.meds.find(x=>x.id===this.value);if(m&&m.dose){FORM.v.amount=m.dose;this.closest('.sheet').querySelectorAll('input[type=text]')[0].value=m.dose}">${C.meds.map(m=>`<option value="${m.id}" ${m.id===v.medId?'selected':''}>${esc(m.name)}${medStatus(m).done?' (terminado)':''}</option>`).join('')}</select>`;
+    h+=`</div>`;
+  }
+  h+=`<div class="row" style="gap:8px;margin-top:6px">
+    ${ex?`<button class="btn danger" onclick="delEv()">Borrar</button>`:''}
+    <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+    <button class="btn" style="flex:1" onclick="saveEv()">Guardar</button></div>`;
+  openModal(h);
+}
+function saveEv(){
+  const {type,id,v}=FORM;
+  if(type==='feed' && !(Number(v.cc)>0)){ toast('Poné cuántos cc tomó'); return; }
+  if(type==='fever' && !(Number(v.temp)>0)){ toast('Poné la temperatura'); return; }
+  if((type==='sleep' && !v.start) || (type!=='sleep' && !v.time)){ toast('Falta la hora'); return; }
+  const d=day(UI.date,true);
+  const ev={ ...v, type, id: id||uid() };
+  if(type==='feed') ev.cc=Number(v.cc);
+  if(type==='fever') ev.temp=Number(v.temp);
+  if(id){ const i=d.events.findIndex(e=>e.id===id); d.events[i]=ev; } else d.events.push(ev);
+  save(); closeModal(); render(); toast('Guardado');
+}
+function delEv(){
+  if(!confirm('¿Borrar este registro?')) return;
+  const d=day(UI.date,false); d.events=d.events.filter(e=>e.id!==FORM.id); cleanDay(UI.date); save(); closeModal(); render();
+}
+function openModal(h){ $('#modal').innerHTML=`<div class="sheet-bg" onclick="if(event.target===this)closeModal()"><div class="sheet">${h}</div></div>`; }
+function closeModal(){ $('#modal').innerHTML=''; }
+
+/* ----- Peso ----- */
+function openWeight(s){
+  const d=day(s,false);
+  openModal(`<h3>⚖️ Peso</h3>
+   <div class="field"><label>Fecha</label><input type="date" id="wD" value="${s}" max="${todayStr()}"></div>
+   <div class="field"><label>Peso en kg (ej.: 5,62)</label><input type="number" inputmode="decimal" step="0.005" min="1" max="30" id="wK" value="${d&&d.weight!=null?d.weight:''}"></div>
+   <div class="row" style="gap:8px">${d&&d.weight!=null?`<button class="btn danger" onclick="delWeight('${s}')">Borrar</button>`:''}
+   <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+   <button class="btn" style="flex:1" onclick="saveWeight()">Guardar</button></div>`);
+}
+function saveWeight(){
+  const s=$('#wD').value, kg=Number(String($('#wK').value).replace(',','.'));
+  if(!s||!(kg>0)){ toast('Completá fecha y peso'); return; }
+  if(kg>30){ toast('Revisá el valor: va en kg (ej.: 5,62)'); return; }
+  day(s,true).weight=kg; save(); closeModal(); render(); toast('Peso guardado');
+}
+function delWeight(s){ const d=day(s,false); if(d){ d.weight=null; cleanDay(s); save(); } closeModal(); render(); }
+function weights(){ return Object.keys(C.days).filter(k=>C.days[k].weight!=null).sort().map(k=>({date:k,kg:C.days[k].weight})); }
+function vWeight(){
+  const w=weights();
+  let h=`<div class="card"><div class="row between"><h2 style="margin:0">⚖️ Evolución del peso</h2><button class="btn sec" onclick="openWeight(todayStr())">+ Peso</button></div>
+    ${w.length>=2?`<div id="chart" style="margin-top:10px"></div>`:`<div class="muted small" style="margin-top:8px">${w.length?'Con un peso más se arma el gráfico.':'Cargá el primer peso para empezar.'}</div>`}</div>`;
+  if(w.length){
+    h+=`<div class="card"><table><tr><th>Fecha</th><th>Edad</th><th class="num-r">Peso</th><th class="num-r">Cambio</th></tr>`;
+    [...w].reverse().forEach((x,i,arr)=>{
+      const prev=arr[i+1]; let ch='';
+      if(prev){ const g=Math.round((x.kg-prev.kg)*1000), dd=diffDays(prev.date,x.date); ch=(g>=0?'+':'')+g+' g'+(dd>0?`<div class="n small muted">${fmtNum(g/dd*7)} g/sem</div>`:''); }
+      h+=`<tr onclick="openWeight('${x.date}')"><td>${shortDate(x.date)}</td><td class="small">${ageText(x.date)}</td><td class="num-r"><b>${fmtNum(x.kg,3)}</b></td><td class="num-r">${ch}</td></tr>`;
+    });
+    h+=`</table><div class="small muted" style="margin-top:6px">Tocá una fila para corregirla.</div></div>`;
+  }
+  return h;
+}
+function drawChart(){
+  const el=$('#chart'); if(!el) return;
+  const w=weights(); const W=Math.min(600, el.clientWidth||320), H=200, P={l:38,r:12,t:12,b:28};
+  const xs=w.map(p=>diffDays(C.birth,p.date)), ys=w.map(p=>p.kg);
+  let x0=Math.min(...xs), x1=Math.max(...xs); if(x1===x0) x1=x0+1;
+  let y0=Math.floor(Math.min(...ys)*2)/2-0.5, y1=Math.ceil(Math.max(...ys)*2)/2+0.5;
+  const X=v=>P.l+(v-x0)/(x1-x0)*(W-P.l-P.r), Y=v=>H-P.b-(v-y0)/(y1-y0)*(H-P.t-P.b);
+  let g='';
+  for(let v=y0; v<=y1+1e-9; v+=0.5){ g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#f0e3e1"/><text x="${P.l-6}" y="${Y(v)+4}" font-size="10" text-anchor="end" fill="#8c7d83">${fmtNum(v,1)}</text>`; }
+  const span=x1-x0, step = span<=21?3 : span<=60?7 : span<=180?30 : 60;
+  for(let v=Math.ceil(x0/step)*step; v<=x1; v+=step){ g+=`<text x="${X(v)}" y="${H-8}" font-size="10" text-anchor="middle" fill="#8c7d83">${step>=30?fmtNum(v/30.44,0)+'m':v+'d'}</text>`; }
+  const path=w.map((p,i)=>(i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(ys[i]).toFixed(1)).join(' ');
+  g+=`<path d="${path}" fill="none" stroke="#e8798c" stroke-width="2.5" stroke-linejoin="round"/>`;
+  g+=w.map((p,i)=>`<circle cx="${X(xs[i])}" cy="${Y(ys[i])}" r="4" fill="#fff" stroke="#e8798c" stroke-width="2"/>`).join('');
+  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gráfico de peso">${g}</svg><div class="small muted">kg según edad (d = días, m = meses)</div>`;
+}
+
+/* ----- Calendario ----- */
+function vCal(){
+  const [y,m]=UI.month.split('-').map(Number);
+  const first=new Date(y,m-1,1), dim=new Date(y,m,0).getDate();
+  const lead=(first.getDay()+6)%7; const td=todayStr();
+  let h=`<div class="datebar"><button class="iconbtn" onclick="shiftMonth(-1)">‹</button><div class="d" style="text-transform:capitalize">${MON[m-1]} ${y}</div><button class="iconbtn" onclick="shiftMonth(1)">›</button></div>
+  <div class="card" style="padding:10px"><div class="cal">${['L','M','M','J','V','S','D'].map(x=>`<div class="h">${x}</div>`).join('')}`;
+  for(let i=0;i<lead;i++) h+=`<button class="out"></button>`;
+  for(let dd=1; dd<=dim; dd++){
+    const s=y+'-'+pad(m)+'-'+pad(dd), sm=daySum(s), has=!!C.days[s];
+    let ic='';
+    if(sm.feeds) ic+=`<div class="ic">🍼${sm.feeds}</div><div class="ic" style="letter-spacing:0">${fmtNum(sm.cc)}</div>`;
+    let i2=''; if(sm.caca) i2+='💩'; if(sm.vomit) i2+='🤮'; if(sm.maxTemp!=null) i2+='🌡️'; if(sm.doses) i2+='💊'; if(sm.weight!=null) i2+='⚖️';
+    if(i2) ic+=`<div class="ic">${i2}</div>`;
+    h+=`<button class="${s===td?'today':''} ${s>td?'future':''}" onclick="UI.date='${s}';go('day')"><span class="num">${dd}</span>${has?ic:''}</button>`;
+  }
+  h+=`</div></div><div class="small muted" style="padding:0 4px">🍼 tomas y cc del día · 💩 caca · 🤮 vómito · 🌡️ fiebre · 💊 remedio · ⚖️ pesada. Tocá un día para verlo o cargarlo.</div>`;
+  // totales del mes
+  let tf=0,tcc=0,nd=0;
+  for(let dd=1; dd<=dim; dd++){ const s=y+'-'+pad(m)+'-'+pad(dd), sm=daySum(s); if(sm.feeds){ tf+=sm.feeds; tcc+=sm.cc; nd++; } }
+  if(nd) h+=`<div class="card"><h2>Promedio del mes</h2><div>${fmtNum(tf/nd,1)} tomas por día · ${fmtNum(tcc/nd)} cc por día <span class="muted small">(${nd} días con tomas registradas)</span></div></div>`;
+  return h;
+}
+function shiftMonth(n){ const [y,m]=UI.month.split('-').map(Number); const d=new Date(y,m-1+n,1); UI.month=d.getFullYear()+'-'+pad(d.getMonth()+1); render(); }
+
+/* ----- Remedios ----- */
+function vMeds(){
+  const act=C.meds.filter(m=>!medStatus(m).done), old=C.meds.filter(m=>medStatus(m).done);
+  let h=`<div class="card row between"><div><h2 style="margin:0">💊 Remedios</h2><div class="small muted">Cargá el tratamiento y la app calcula la próxima dosis.</div></div><button class="btn sec" onclick="openMed()">+ Nuevo</button></div>`;
+  h+=notifBox();
+  if(!C.meds.length) h+=`<div class="muted small" style="padding:6px">No hay remedios cargados.</div>`;
+  const card=m=>{
+    const st=medStatus(m), now=new Date(), diff=(st.next-now)/60000;
+    const nx=st.next, nxs=pad(nx.getHours())+':'+pad(nx.getMinutes())+(ds(nx)!==todayStr()?' del '+shortDate(ds(nx)):'');
+    return `<div class="card">
+      <div class="row between"><div><b>${esc(m.name)}</b> <span class="muted">${esc(m.dose||'')}</span><div class="small muted">Cada ${fmtNum(m.everyH,1)} h · desde ${shortDate(m.start.slice(0,10))} ${m.start.slice(11,16)}${m.days?' · '+m.days+' días':''}</div></div>
+      <button class="iconbtn" onclick="openMed('${m.id}')">✏️</button></div>
+      ${m.note?`<div class="small" style="margin-top:6px">${esc(m.note)}</div>`:''}
+      <div class="small" style="margin-top:8px">Dosis dadas: <b>${st.count}</b>${st.last?` · última ${pad(st.last.getHours())}:${pad(st.last.getMinutes())} del ${shortDate(ds(st.last))}`:''}</div>
+      ${st.done? `<div class="small muted" style="margin-top:6px">Tratamiento terminado${st.end?' ('+shortDate(ds(st.end))+')':''}.</div>` :
+        `<div class="alert ${diff<=0?'bad':'info'}" style="margin:10px 0 0">${diff<=0?`Toca ahora (era a las ${nxs})`:`Próxima: <b>${nxs}</b> · en ${fmtDur(diff)}`}</div>
+         <button class="btn full" style="margin-top:10px" onclick="doseNow('${m.id}')">Registrar dosis ahora</button>`}
+    </div>`;
+  };
+  h+=act.map(card).join('');
+  if(old.length) h+=`<h2 style="font-size:15px;margin:18px 4px 0" class="muted">Terminados</h2>`+old.map(card).join('');
+  return h;
+}
+function openMed(id){
+  const m = id? C.meds.find(x=>x.id===id) : { name:'', dose:'', everyH:8, start: todayStr()+'T'+nowTime(), days:'', note:'' };
+  openModal(`<h3>💊 ${id?'Editar':'Nuevo'} remedio</h3>
+    <div class="field"><label>Nombre</label><input id="mN" value="${esc(m.name)}" placeholder="Ej.: Ibuprofeno"></div>
+    <div class="field"><label>Dosis (como la indicó la pediatra)</label><input id="mD" value="${esc(m.dose)}" placeholder="Ej.: 2,5 ml"></div>
+    <div class="field"><label>Cada cuántas horas</label><input id="mE" type="number" inputmode="decimal" min="0.5" step="0.5" value="${esc(m.everyH)}"></div>
+    <div class="row" style="gap:8px"><div class="field" style="flex:1"><label>Primera dosis: día</label><input id="mSD" type="date" value="${m.start.slice(0,10)}"></div>
+    <div class="field" style="flex:1"><label>Hora</label><input id="mST" type="time" value="${m.start.slice(11,16)}"></div></div>
+    <div class="field"><label>Durante cuántos días (vacío si no tiene fin)</label><input id="mDays" type="number" inputmode="numeric" min="1" value="${esc(m.days)}"></div>
+    <div class="field"><label>Nota</label><input id="mNo" value="${esc(m.note)}" placeholder="Ej.: con la toma, si hay fiebre"></div>
+    ${id?`<div class="row" style="gap:8px;margin-bottom:10px"><button class="btn ghost" style="flex:1" onclick="finishMed('${id}')">${m.finished?'Reactivar':'Terminar tratamiento'}</button><button class="btn danger" onclick="delMed('${id}')">Borrar</button></div>`:''}
+    <div class="row" style="gap:8px"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" style="flex:1" onclick="saveMed('${id||''}')">Guardar</button></div>`);
+}
+function saveMed(id){
+  const n=$('#mN').value.trim(), e=Number(String($('#mE').value).replace(',','.'));
+  if(!n){ toast('Poné el nombre'); return; } if(!(e>0)){ toast('Poné cada cuántas horas'); return; }
+  const obj={ name:n, dose:$('#mD').value.trim(), everyH:e, start:$('#mSD').value+'T'+($('#mST').value||'00:00'), days:$('#mDays').value?Number($('#mDays').value):'', note:$('#mNo').value.trim() };
+  if(id){ Object.assign(C.meds.find(x=>x.id===id), obj); } else C.meds.push({ id:uid(), finished:false, ...obj });
+  save(); closeModal(); render(); askNotif();
+}
+function finishMed(id){ const m=C.meds.find(x=>x.id===id); m.finished=!m.finished; save(); closeModal(); render(); }
+function delMed(id){
+  const n=countDoses(id);
+  if(!confirm(n? `¿Borrar el remedio? Las ${n} dosis registradas quedan en el calendario.` : '¿Borrar el remedio?')) return;
+  C.meds=C.meds.filter(x=>x.id!==id); save(); closeModal(); render();
+}
+function doseNow(id, bid){
+  const b = (bid && S.babies.find(x=>x.id===bid)) || C;
+  withBaby(b, ()=>{ const m=C.meds.find(x=>x.id===id); if(!m) return;
+    day(todayStr(),true).events.push({ id:uid(), type:'dose', medId:id, time:nowTime(), amount:m.dose||'', note:'' }); });
+  save(); render(); toast('Dosis registrada');
+}
+
+/* ----- Avisos (notificaciones) ----- */
+function notifBox(){
+  if(!('Notification' in window)) return `<div class="alert info small">Este navegador no permite notificaciones. Los avisos se ven dentro de la app.</div>`;
+  if(Notification.permission==='granted') return '';
+  return `<div class="alert info small row between"><span>Activá las notificaciones para que te avise de remedios y tomas.</span><button class="btn" onclick="askNotif(true)">Activar</button></div>`;
+}
+function askNotif(force){
+  if(!('Notification' in window) || Notification.permission==='granted') return;
+  if(Notification.permission==='denied'){ if(force) toast('Las notificaciones están bloqueadas en Ajustes de Chrome'); return; }
+  Notification.requestPermission().then(()=>render());
+}
+let SENT={}; try{ SENT=JSON.parse(localStorage.getItem('babycal.sent')||'{}'); }catch(e){}
+function notify(key,title,body){
+  if(SENT[key]) return; SENT[key]=Date.now();
+  try{ localStorage.setItem('babycal.sent', JSON.stringify(SENT)); }catch(e){}
+  if(!('Notification' in window) || Notification.permission!=='granted') return;
+  const opts={ body, icon:'icon-192.png', badge:'icon-192.png', tag:key, vibrate:[200,100,200] };
+  if(navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r=>r.showNotification(title,opts)).catch(()=>{ try{ new Notification(title,opts); }catch(e){} });
+  else { try{ new Notification(title,opts); }catch(e){} }
+}
+function tick(){
+  for(const b of S.babies) withBaby(b, ()=>{
+    const fa=feedAlert();
+    if(fa) notify('feed-'+b.id+'-'+fa.at.getTime(), '🍼 Hace '+fmtDur(fa.mins)+' que '+b.name+' no toma', 'Última toma a las '+pad(fa.at.getHours())+':'+pad(fa.at.getMinutes()));
+    for(const m of C.meds){ const st=medStatus(m); if(!st.done && st.next<=new Date()) notify('med-'+m.id+'-'+st.next.getTime(), '💊 '+b.name+': toca '+m.name, (m.dose?m.dose+' · ':'')+'era a las '+pad(st.next.getHours())+':'+pad(st.next.getMinutes())); }
+  });
+  const cut=Date.now()-3*86400000; for(const k in SENT) if(SENT[k]<cut) delete SENT[k];
+  if(['day','meds'].includes(UI.view) && !$('#modal').innerHTML && document.activeElement.tagName!=='TEXTAREA') render();
+}
+setInterval(tick, 60000);
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tick(); });
+
+/* ----- Más ----- */
+function vMore(){
+  const st=S.settings;
+  return `<div class="card"><h2>👶 ${esc(C.name)}</h2>
+    <div class="field"><label>Nombre</label><input value="${esc(C.name)}" onchange="if(this.value.trim()){C.name=this.value.trim();save();render()}"></div>
+    <div class="field"><label>Fecha de nacimiento</label><input type="date" value="${C.birth}" onchange="if(this.value){C.birth=this.value;save();render()}"></div>
+    <div class="row" style="gap:8px"><button class="btn sec" style="flex:1" onclick="openBabies()">Cambiar o agregar bebé</button>
+    ${S.babies.length>1?`<button class="btn danger" onclick="delBaby()">Borrar</button>`:''}</div></div>
+
+  <div class="card"><h2>🍼 Aviso de tiempo sin tomar</h2>
+    <label class="row" style="gap:10px;margin-bottom:10px"><input type="checkbox" style="width:22px;height:22px" ${st.feedAlert?'checked':''} onchange="S.settings.feedAlert=this.checked;save()"> Avisarme si pasa mucho tiempo sin una toma</label>
+    <div class="field"><label>Avisar después de (horas)${S.babies.length>1?' — para '+esc(C.name):''}</label><input type="number" inputmode="decimal" min="1" max="12" step="0.5" value="${feedMaxH()}" onchange="C.feedMaxH=Number(this.value)||null;save()"></div>
+    <div class="row" style="gap:8px"><div class="field" style="flex:1"><label>Solo desde</label><input type="time" value="${st.alertFrom}" onchange="S.settings.alertFrom=this.value;save()"></div>
+    <div class="field" style="flex:1"><label>Hasta</label><input type="time" value="${st.alertTo}" onchange="S.settings.alertTo=this.value;save()"></div></div>
+    <div class="field"><label>Botones rápidos de cc (separados por coma)</label><input value="${st.ccPresets.join(', ')}" onchange="S.settings.ccPresets=this.value.split(',').map(x=>parseInt(x)).filter(x=>x>0);save()"></div>
+    ${notifBox()}
+    <div class="small muted">Las notificaciones llegan con la app abierta o en segundo plano. Si Android la cierra, el aviso aparece al volver a abrirla. Para un remedio importante, poné además una alarma en el celular.</div></div>
+
+  <div class="card"><h2>🩺 Resumen para la pediatra</h2><div class="small muted" style="margin-bottom:10px">Una tabla por día para mostrar en la consulta o guardar como PDF.</div>
+    <button class="btn full" onclick="go('report')">Armar resumen</button></div>
+
+  <div class="card"><h2>💾 Copia de seguridad</h2>
+    <div class="small muted" style="margin-bottom:10px">Los datos de todos los bebés se guardan solo en este celular. Bajá una copia cada tanto: si se borran los datos de Chrome o cambiás de teléfono, la restaurás desde acá.</div>
+    <div class="row" style="gap:8px"><button class="btn sec" style="flex:1" onclick="exportData()">Descargar copia</button>
+    <label class="btn ghost" style="flex:1;text-align:center">Restaurar<input type="file" accept="application/json,.json" style="display:none" onchange="importData(this.files[0])"></label></div></div>
+  <div class="small muted" style="text-align:center;margin:20px 0">Baby Calendar · los datos no salen de tu teléfono</div>`;
+}
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='baby-calendar-copia-'+todayStr()+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+}
+function importData(file){
+  if(!file) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let d=null; try{ d=migrate(JSON.parse(r.result)); }catch(e){}
+    if(!d || !d.babies || !d.babies.length){ toast('Ese archivo no es una copia válida'); return; }
+    if(!confirm('Esto reemplaza todo lo que hay ahora por la copia. ¿Seguir?')) return;
+    S=d; normalize(); save(); render(); toast('Copia restaurada');
+  };
+  r.readAsText(file);
+}
+/* ----- Resumen ----- */
+function vReport(){
+  const f=UI.rFrom, t=UI.rTo;
+  let h=`<div class="card noprint"><div class="row between"><h2 style="margin:0">🩺 Resumen</h2><button class="small" style="color:var(--pink)" onclick="go('more')">‹ Volver</button></div>
+    <div class="row" style="gap:8px;margin-top:10px"><div class="field" style="flex:1"><label>Desde</label><input type="date" value="${f}" onchange="UI.rFrom=this.value;render()"></div>
+    <div class="field" style="flex:1"><label>Hasta</label><input type="date" value="${t}" onchange="UI.rTo=this.value;render()"></div></div>
+    <div class="presets" style="margin-bottom:10px"><button onclick="setRange(7)">7 días</button><button onclick="setRange(14)">14 días</button><button onclick="setRange(30)">30 días</button></div>
+    <label class="row small" style="gap:8px;margin-bottom:10px"><input type="checkbox" style="width:20px;height:20px" ${UI.rDetail?'checked':''} onchange="UI.rDetail=this.checked;render()"> Incluir el detalle hora por hora</label>
+    <button class="btn full" onclick="window.print()">Imprimir / Guardar como PDF</button></div>`;
+  if(f>t) return h+`<div class="alert warn">La fecha "desde" es posterior a "hasta".</div>`;
+  const days=[]; for(let s=f; s<=t; s=addDays(s,1)) days.push(s);
+  let tot={feeds:0,cc:0,n:0};
+  let rows=days.map(s=>{ const m=daySum(s); if(m.feeds){tot.feeds+=m.feeds;tot.cc+=m.cc;tot.n++;}
+    return `<tr><td>${shortDate(s)}</td><td class="num-r">${m.feeds||'–'}</td><td class="num-r">${m.cc?fmtNum(m.cc):'–'}</td><td class="num-r">${m.pis||'–'}</td><td class="num-r">${m.caca||'–'}</td><td class="num-r">${m.vomit||'–'}</td><td class="num-r">${m.maxTemp!=null?fmtNum(m.maxTemp,1)+'°':'–'}</td><td class="num-r">${m.sleep?fmtDur(m.sleep):'–'}</td><td class="num-r">${m.doses||'–'}</td><td class="num-r">${m.weight!=null?fmtNum(m.weight,3):'–'}</td></tr>`; }).join('');
+  const w=weights().filter(x=>x.date>=f&&x.date<=t);
+  const lw=latestWeight(t);
+  h+=`<div class="card report"><h2>${esc(C.name)} · ${shortDate(f)} al ${shortDate(t)}</h2>
+    <div class="small">Nacimiento: ${shortDate(C.birth)}/${C.birth.slice(0,4)} · Edad al ${shortDate(t)}: ${ageText(t)}${lw?` · Último peso: ${fmtNum(lw.kg,3)} kg (${shortDate(lw.date)})`:''}</div>
+    ${tot.n?`<div class="small" style="margin:6px 0 10px">Promedio: <b>${fmtNum(tot.feeds/tot.n,1)} tomas</b> y <b>${fmtNum(tot.cc/tot.n)} cc por día</b> (${tot.n} días con tomas registradas)</div>`:''}
+    <div style="overflow-x:auto"><table><tr><th>Día</th><th class="num-r">Tomas</th><th class="num-r">cc</th><th class="num-r">Pis</th><th class="num-r">Caca</th><th class="num-r">Vóm.</th><th class="num-r">T° máx</th><th class="num-r">Sueño</th><th class="num-r">Remedio</th><th class="num-r">Peso kg</th></tr>${rows}</table></div>`;
+  const medsIn=C.meds.filter(m=>days.some(s=>C.days[s]&&C.days[s].events.some(e=>e.type==='dose'&&e.medId===m.id)));
+  if(medsIn.length) h+=`<h3 style="font-size:15px;margin:14px 0 4px">Remedios</h3>`+medsIn.map(m=>`<div class="small">• <b>${esc(m.name)}</b> ${esc(m.dose||'')} cada ${fmtNum(m.everyH,1)} h, desde ${shortDate(m.start.slice(0,10))}${m.days?', '+m.days+' días':''}${m.note?' — '+esc(m.note):''}</div>`).join('');
+  if(w.length>1){ h+=`<h3 style="font-size:15px;margin:14px 0 4px">Pesos</h3><div class="small">${w.map(x=>shortDate(x.date)+': '+fmtNum(x.kg,3)+' kg').join(' · ')}</div>`; }
+  const notes=days.filter(s=>C.days[s]&&C.days[s].notes);
+  if(notes.length) h+=`<h3 style="font-size:15px;margin:14px 0 4px">Notas</h3>`+notes.map(s=>`<div class="small">• <b>${shortDate(s)}</b>: ${esc(C.days[s].notes)}</div>`).join('');
+  if(UI.rDetail){
+    h+=`<h3 style="font-size:15px;margin:14px 0 4px">Detalle</h3>`;
+    for(const s of days){ const d=C.days[s]; if(!d||!d.events.length) continue;
+      const evs=[...d.events].sort((x,y)=>evTime(x).localeCompare(evTime(y)));
+      h+=`<div class="small" style="margin-top:8px"><b>${longDate(s)}</b></div><div class="small">${evs.map(e=>{const t=evText(e);return esc(evTime(e))+' '+T[e.type].icon+' '+esc(t.main)+(t.sub?' ('+esc(t.sub)+')':'');}).join(' · ')}</div>`; }
+  }
+  h+=`</div>`;
+  return h;
+}
+function setRange(n){ UI.rTo=todayStr(); UI.rFrom=addDays(UI.rTo,-(n-1)); render(); }
+
+/* ===================== Inicio ===================== */
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
